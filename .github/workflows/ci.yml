@@ -35,4 +35,18 @@ jobs:
       - name: Install Chromium
         run: npx --no-install playwright install --with-deps chromium
       - name: Browser smoke (local fixtures)
-        run: npm run test:e2e -- --project=chromium --grep 'FORECAST transient|MEMBER delivery boundaries|T16/19 UI save|T06/07/23/27 zero|MIGRATION bundled'
+        run: npm run test:e2e -- --project=chromium --grep 'FORECAST transient|MEMBER delivery boundaries|T16/19 UI save|T06/07/23/27 zero'
+      # Keep the original timeout and assertions; avoid accumulating browser
+      # process/cache pressure from the other fixture scenarios.
+      - name: Browser migration smoke (fresh Chromium process)
+        run: npm run test:e2e -- --project=chromium --grep 'MIGRATION bundled'
+      - name: Save fixture-browser failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-failure-diagnostics
+          path: |
+            test-results/
+            output/implementation-20261109/e2e-results.json
+          if-no-files-found: ignore
+          retention-days: 7
